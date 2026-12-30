@@ -211,6 +211,7 @@ Layout writes go through the shared write layer in `unifi_core/innerspace/manage
 - Shell scripts under `plugins/` MUST run on macOS `/bin/bash` 3.2 (no `declare -A`, `mapfile` or `readarray`). Setup scripts ship a PowerShell equivalent for Windows.
 - Declare Claude Code's MCP server inline in `.claude-plugin/plugin.json`; Codex and OpenClaw run `.mcp.codex.json`. Never ship a root `.mcp.json`: OpenClaw merges it into the server it runs, and its `${user_config.*}` templates arrive as literal values.
 - OMP reads `.omp-plugin/plugin.json` before the Claude manifest. Keep its `mcpServers` pointer on `.mcp.codex.json` so OMP shares the settings-file launch path; do not duplicate the server pin or add a root `.mcp.json`.
+- Hermes uses the generated portable packages under `hermes/plugins/`; regenerate them with `scripts/generate_hermes_adapters.py` when a bundle pin or version changes. Do not add portable `plugin.json` or root `mcp.json` files to existing `plugins/` bundles.
 - Plugin skill directory names MUST be unique across all bundles and distinct from `.agents/skills/` names: standalone skill installers place skills in one flat directory.
 
 ## Permission System

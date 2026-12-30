@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "unifi-network",
+  "version": "1.32.2",
+  "description": "UniFi Network MCP server — manage network devices, clients, firewall, VPN, and more",
+  "author": {
+    "name": "sirkirby",
+    "url": "https://github.com/sirkirby"
+  },
+  "repository": "https://github.com/sirkirby/unifi-mcp",
+  "license": "MIT"
+}

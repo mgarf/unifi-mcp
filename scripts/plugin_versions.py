@@ -25,6 +25,9 @@ PACKAGE_PIN = re.compile(r"(unifi-(network|protect|access|sitemanager|innerspace
 MANIFESTS = (".claude-plugin/plugin.json", ".codex-plugin/plugin.json")
 # Claude Code's servers are inline in its manifest; Codex and OpenClaw run this file's.
 CODEX_MCP = ".mcp.codex.json"
+HERMES_ADAPTER_ROOT = Path("hermes/plugins")
+HERMES_PLUGIN_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+HERMES_MCP_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json"
 MARKETPLACES = (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json")
 PRODUCTS = ("network", "protect", "access", "sitemanager", "innerspace", "drive")
 # Servers that release before, or without, a plugin bundle; their server.json still follows the tag.
@@ -136,6 +139,81 @@ def config_pins(data: dict, where: str) -> dict[str, str]:
     return pins
 
 
+def _hermes_json(data: dict) -> str:
+    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+
+
+def hermes_adapter_documents(root: Path) -> dict[str, dict]:
+    """Render optional Hermes portable packages from the existing bundle configs."""
+    if not (root / HERMES_ADAPTER_ROOT).is_dir():
+        return {}
+    documents = {}
+    for product in PRODUCTS:
+        bundle = root / "plugins" / f"unifi-{product}"
+        codex_path = bundle / CODEX_MCP
+        claude_path = bundle / MANIFESTS[0]
+        if not codex_path.is_file() or not claude_path.is_file():
+            continue
+        codex = load(codex_path)
+        claude = load(claude_path)
+        codex_meta_path = bundle / ".codex-plugin/plugin.json"
+        codex_meta = load(codex_meta_path) if codex_meta_path.is_file() else {}
+        raw_servers = codex.get("mcpServers", {})
+        if not isinstance(raw_servers, dict):
+            raise ValueError(f"{codex_path}: mcpServers must be an object")
+        servers = {}
+        for name, server in raw_servers.items():
+            if not isinstance(server, dict):
+                raise ValueError(f"{codex_path}: server {name} must be an object")
+            translated = {key: server[key] for key in ("type", "command", "args", "env", "cwd") if key in server}
+            translated.setdefault("type", "stdio")
+            env = dict(server.get("env") or {})
+            for variable in server.get("env_vars") or []:
+                if isinstance(variable, str) and variable:
+                    env.setdefault(variable, "${" + variable + "}")
+            if env or "env" in server:
+                translated["env"] = env
+            servers[name] = translated
+        plugin = {
+            "$schema": HERMES_PLUGIN_SCHEMA,
+            "name": claude.get("name", bundle.name),
+            "version": claude.get("version", ""),
+            "description": claude.get("description", ""),
+            "author": claude.get("author", codex_meta.get("author", {})),
+            "repository": claude.get("repository") or codex_meta.get("repository") or REPO_URL,
+            "license": claude.get("license") or codex_meta.get("license") or "MIT",
+        }
+        documents[(HERMES_ADAPTER_ROOT / bundle.name / "plugin.json").as_posix()] = plugin
+        documents[(HERMES_ADAPTER_ROOT / bundle.name / "mcp.json").as_posix()] = {
+            "$schema": HERMES_MCP_SCHEMA,
+            "mcpServers": servers,
+        }
+    return documents
+
+
+def write_hermes_adapters(root: Path) -> list[str]:
+    """Write changed Hermes adapter files and return their repository-relative paths."""
+    changed = []
+    for relative, data in hermes_adapter_documents(root).items():
+        path = root / relative
+        text = _hermes_json(data)
+        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+            changed.append(relative)
+    return changed
+
+
+def check_hermes_adapters(root: Path) -> None:
+    """Fail when a generated Hermes package no longer matches its source bundle."""
+    for relative, data in hermes_adapter_documents(root).items():
+        path = root / relative
+        if not path.is_file() or path.read_text(encoding="utf-8") != _hermes_json(data):
+            raise ValueError(
+                f"{relative}: Hermes adapter is out of date; run python3 scripts/generate_hermes_adapters.py"
+            )
+
+
 def pin_tag(package: str, version: str) -> str:
     return f"{package.removeprefix('unifi-').removesuffix('-mcp')}/v{version}"
 
@@ -174,6 +252,7 @@ def check(root: Path, base_ref: str, releasing: str | None = None) -> None:
                 raise ValueError(f"{name}: changed plugin requires version strictly greater than {old}; got {version}")
         if not changelog_has(root, name, version):
             raise ValueError(f"{name}: {CHANGELOG} has no entry heading naming {name} {version}")
+    check_hermes_adapters(root)
     print(f"Plugin versions and release pins pass against merge base {base}")
 
 
@@ -269,6 +348,8 @@ def sync(root: Path, releasing: str | None = None) -> None:
         cwd=root,
         check=True,
     )
+    for path in write_hermes_adapters(root):
+        print(f"Generated {path}")
     check(root, "HEAD", releasing)
 
 

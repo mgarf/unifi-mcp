@@ -373,6 +373,55 @@ def test_update_pin_keeps_each_product_and_other_arguments(tmp_path: Path, produ
         assert args == ["--from", f"{bundle.name}-mcp==0.4.0", "--extra"]
 
 
+def test_hermes_adapter_generation_preserves_launch_and_env_vars(repo: Path) -> None:
+    (repo / "hermes/plugins").mkdir(parents=True)
+    config_path = repo / "plugins/unifi-network/.mcp.codex.json"
+    config = json.loads(config_path.read_text())
+    server = config["mcpServers"]["unifi-network"]
+    server.update(
+        {
+            "type": "stdio",
+            "command": "uvx",
+            "args": ["--python-preference", "system", "unifi-network-mcp==0.37.0"],
+            "env": {"UNIFI_SETTINGS_FILE": "~/.config/unifi-mcp/network.env"},
+            "env_vars": ["UNIFI_TOOL_PERMISSION_MODE"],
+        }
+    )
+    write(repo, "plugins/unifi-network/.mcp.codex.json", config)
+    versions.write_hermes_adapters(repo)
+    generated = json.loads((repo / "hermes/plugins/unifi-network/mcp.json").read_text())
+    assert generated["$schema"] == versions.HERMES_MCP_SCHEMA
+    assert generated["mcpServers"]["unifi-network"] == {
+        "type": "stdio",
+        "command": "uvx",
+        "args": ["--python-preference", "system", "unifi-network-mcp==0.37.0"],
+        "env": {
+            "UNIFI_SETTINGS_FILE": "~/.config/unifi-mcp/network.env",
+            "UNIFI_TOOL_PERMISSION_MODE": "${UNIFI_TOOL_PERMISSION_MODE}",
+        },
+    }
+    plugin = json.loads((repo / "hermes/plugins/unifi-network/plugin.json").read_text())
+    assert plugin["version"] == "1.0.0"
+    versions.check_hermes_adapters(repo)
+    (repo / "hermes/plugins/unifi-network/mcp.json").write_text("{}\n")
+    with pytest.raises(ValueError, match="out of date"):
+        versions.check_hermes_adapters(repo)
+
+
+def test_release_sync_regenerates_hermes_adapter(repo: Path) -> None:
+    (repo / "hermes/plugins").mkdir(parents=True)
+    script = repo / "scripts/generate_server_manifest.py"
+    script.parent.mkdir()
+    script.write_text((ROOT / "scripts/generate_server_manifest.py").read_text())
+    versions.git(repo, "tag", "network/v0.38.0")
+    versions.sync(repo)
+    generated = json.loads((repo / "hermes/plugins/unifi-network/mcp.json").read_text())
+    assert "unifi-network-mcp==0.38.0" in generated["mcpServers"]["unifi-network"]["args"]
+    plugin = json.loads((repo / "hermes/plugins/unifi-network/plugin.json").read_text())
+    assert plugin["version"] == "1.1.0"
+    versions.check(repo, "base")
+
+
 def test_root_mcp_json_is_rejected(repo: Path) -> None:
     # OpenClaw would merge it into the bundled Codex server; Claude Code's servers are inline.
     edit(repo, "plugins/unifi-network/.mcp.json", mcpServers={})

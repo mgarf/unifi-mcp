@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "unifi-drive": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python-preference",
+        "system",
+        "unifi-drive-mcp==0.7.1"
+      ],
+      "env": {
+        "UNIFI_SETTINGS_FILE": "~/.config/unifi-mcp/drive.env"
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "unifi-innerspace",
+  "version": "1.5.2",
+  "description": "UniFi InnerSpace MCP server — read floor plans, placed devices and walls, and edit a plan's layout with previews",
+  "author": {
+    "name": "sirkirby",
+    "url": "https://github.com/sirkirby"
+  },
+  "repository": "https://github.com/sirkirby/unifi-mcp",
+  "license": "MIT"
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "unifi-protect",
+  "version": "1.21.2",
+  "description": "UniFi Protect MCP server — manage security cameras, NVR, recordings, and smart detections",
+  "author": {
+    "name": "sirkirby",
+    "url": "https://github.com/sirkirby"
+  },
+  "repository": "https://github.com/sirkirby/unifi-mcp",
+  "license": "MIT"
+}

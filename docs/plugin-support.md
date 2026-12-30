@@ -24,6 +24,40 @@ upgrading, run `/reload keep` in an open OMP session, or restart OMP. Configurat
 uses the existing private settings-file flow; the adapter does not introduce a
 second OMP configuration store.
 
+## Hermes adapter
+
+Hermes Agent uses separate portable packages under `hermes/plugins/`. They are
+generated from the same bundle manifests and `.mcp.codex.json` files; they do
+not add a root `plugin.json` or `mcp.json` to any existing bundle. Each package
+retains the exact server pin and `UNIFI_SETTINGS_FILE`, and forwards the
+optional `env_vars` entries as `${VAR}` references for Hermes to resolve from
+the process environment.
+
+Install only the products you want from this fork (replace `unifi-network`
+with another bundle name as needed):
+
+```sh
+hermes plugins install mgarf/unifi-mcp/hermes/plugins/unifi-network --no-enable
+hermes plugins enable unifi-network
+hermes mcp test unifi-network
+```
+
+Validate a package without installing it:
+
+```sh
+hermes plugins validate hermes/plugins/unifi-network
+```
+
+Hermes installs portable packages disabled until they are enabled. The adapter
+uses the existing per-user settings-file flow; it does not ask for or store
+UniFi credentials. If you change a bundle pin or plugin version, regenerate
+and check the adapters with:
+
+```sh
+python3 scripts/generate_hermes_adapters.py
+python3 scripts/plugin_versions.py check --base origin/main
+```
+
 ## Bundles
 
 | Bundle | Claude Code marketplace | Codex marketplace | MCP package |
