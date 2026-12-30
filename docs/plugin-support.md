@@ -4,6 +4,26 @@ This page states what the UniFi MCP plugin bundles need and what has been
 verified. For install steps, see the [agent install guide](agent-install.md);
 to update an existing install, see the [plugin upgrade guide](plugin-upgrade.md).
 
+## OMP adapter
+
+OMP reads the existing marketplace catalog. Each MCP bundle includes an
+`.omp-plugin/plugin.json` overlay that selects `.mcp.codex.json`, so OMP launches
+the same pinned stdio server and reads the same private settings file as Codex
+and OpenClaw. The overlay does not duplicate the server pin or the Claude-only
+`${user_config.*}` environment templates.
+
+Install a bundle from this fork:
+
+```sh
+omp plugin marketplace add mgarf/unifi-mcp
+omp plugin install unifi-network@unifi-plugins
+```
+
+Repeat `omp plugin install` for the other bundles you want. After installing or
+upgrading, run `/reload keep` in an open OMP session, or restart OMP. Configuration
+uses the existing private settings-file flow; the adapter does not introduce a
+second OMP configuration store.
+
 ## Bundles
 
 | Bundle | Claude Code marketplace | Codex marketplace | MCP package |

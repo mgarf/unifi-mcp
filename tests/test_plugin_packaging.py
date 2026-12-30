@@ -35,6 +35,7 @@ CLAUDE_MARKETPLACE = Path(".claude-plugin/marketplace.json")
 CODEX_MARKETPLACE = Path(".agents/plugins/marketplace.json")
 BUMP_WORKFLOW = Path(".github/workflows/bump-plugin-versions.yml")
 CLAUDE_MANIFEST = Path(".claude-plugin/plugin.json")
+OMP_MANIFEST = Path(".omp-plugin/plugin.json")
 SUPPORT_DOC = Path("docs/plugin-support.md")
 
 PLUGIN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
@@ -748,6 +749,15 @@ def test_codex_launch_avoids_literal_credential_templates(name: str) -> None:
         # Settings come from the per-user file setup writes; the entry only names it.
         assert set(server.get("env") or {}) <= {"UNIFI_SETTINGS_FILE"}
         assert "${" not in json.dumps(server)
+
+
+@pytest.mark.parametrize("name", _mcp_bundles())
+def test_omp_adapter_uses_the_existing_bundled_launch_config(name: str) -> None:
+    bundle = REPO_ROOT / "plugins" / name
+    overlay = _load(bundle / OMP_MANIFEST)
+
+    assert overlay == {"mcpServers": "./.mcp.codex.json"}
+    assert (bundle / overlay["mcpServers"]).is_file()
 
 
 @pytest.mark.parametrize("name", _mcp_bundles())

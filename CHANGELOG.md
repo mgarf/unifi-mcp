@@ -11,6 +11,11 @@ existing install.
 
 <!-- New entries go below this line, newest first; the release writeback inserts here. -->
 
+## 2026-12-30 — unifi-network 1.32.2, unifi-protect 1.21.2, unifi-access 1.12.2, unifi-sitemanager 1.3.2, unifi-innerspace 1.5.2, unifi-drive 1.7.2
+
+- Add OMP adapter overlays for all six MCP bundles. OMP selects the existing settings-file-based launch configuration instead of Claude's literal `user_config` templates. Server launch settings and pins are unchanged; only the OMP metadata and plugin versions changed.
+
+
 ## 2026-12-26 — unifi-network 1.32.1, unifi-protect 1.21.1, unifi-access 1.12.1, unifi-sitemanager 1.3.1, unifi-innerspace 1.5.1, unifi-drive 1.7.1
 
 - Pins `unifi-network-mcp` [0.64.1](https://github.com/sirkirby/unifi-mcp/releases/tag/network/v0.64.1), `unifi-protect-mcp` [0.25.1](https://github.com/sirkirby/unifi-mcp/releases/tag/protect/v0.25.1), `unifi-access-mcp` [0.16.1](https://github.com/sirkirby/unifi-mcp/releases/tag/access/v0.16.1), `unifi-sitemanager-mcp` [0.4.1](https://github.com/sirkirby/unifi-mcp/releases/tag/sitemanager/v0.4.1), `unifi-innerspace-mcp` [0.6.1](https://github.com/sirkirby/unifi-mcp/releases/tag/innerspace/v0.6.1) and `unifi-drive-mcp` [0.7.1](https://github.com/sirkirby/unifi-mcp/releases/tag/drive/v0.7.1).

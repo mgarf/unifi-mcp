@@ -142,6 +142,7 @@ One server can look after [several consoles](docs/configuration.md#multi-control
 |----|------------|
 | Run a server yourself, from any MCP client, with `uvx` or Docker | [Quick Start](QUICKSTART.md) |
 | Use Claude Desktop chat, OpenClaw, OpenCode, Cursor, Antigravity or Devin | [Quick Start](QUICKSTART.md#claude-desktop) and the [install guide](docs/agent-install.md) |
+| Use it with omp | [OMP adapter](docs/plugin-support.md#omp-adapter) |
 | Serve MCP over HTTP on your network | [HTTP access](docs/configuration.md#mcp-http-access) |
 | Run the relay and the servers separately, or for several homes | [Cloud Relay](#cloud-relay) |
 | Build a custom application, automation or MCP adapter | [`unifi-api-server`](#rest--graphql-api) |

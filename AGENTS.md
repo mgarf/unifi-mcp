@@ -210,6 +210,7 @@ Layout writes go through the shared write layer in `unifi_core/innerspace/manage
 - Plugin MCP configs launch the server over stdio only. Never set `UNIFI_MCP_HTTP_ENABLED`, `UNIFI_MCP_HTTP_FORCE` or `UNIFI_MCP_STDIO_ENABLED` in a plugin, and keep `http.force` defaulting to `false` in every app `config.yaml`: forcing HTTP binds a listener from client-launched (non-PID-1) processes.
 - Shell scripts under `plugins/` MUST run on macOS `/bin/bash` 3.2 (no `declare -A`, `mapfile` or `readarray`). Setup scripts ship a PowerShell equivalent for Windows.
 - Declare Claude Code's MCP server inline in `.claude-plugin/plugin.json`; Codex and OpenClaw run `.mcp.codex.json`. Never ship a root `.mcp.json`: OpenClaw merges it into the server it runs, and its `${user_config.*}` templates arrive as literal values.
+- OMP reads `.omp-plugin/plugin.json` before the Claude manifest. Keep its `mcpServers` pointer on `.mcp.codex.json` so OMP shares the settings-file launch path; do not duplicate the server pin or add a root `.mcp.json`.
 - Plugin skill directory names MUST be unique across all bundles and distinct from `.agents/skills/` names: standalone skill installers place skills in one flat directory.
 
 ## Permission System
