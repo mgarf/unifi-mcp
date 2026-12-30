@@ -38,8 +38,8 @@ with another bundle name as needed):
 
 ```sh
 hermes plugins install mgarf/unifi-mcp/hermes/plugins/unifi-network --no-enable
-hermes plugins enable unifi-network
-hermes mcp test unifi-network
+hermes plugins enable unifi-network --no-allow-tool-override
+hermes plugins list --user
 ```
 
 Validate a package without installing it:
@@ -48,10 +48,13 @@ Validate a package without installing it:
 hermes plugins validate hermes/plugins/unifi-network
 ```
 
-Hermes installs portable packages disabled until they are enabled. The adapter
-uses the existing per-user settings-file flow; it does not ask for or store
-UniFi credentials. If you change a bundle pin or plugin version, regenerate
-and check the adapters with:
+Hermes installs portable packages disabled until they are enabled. Start a new
+Hermes session after enabling to load the portable MCP server. In Hermes 1.1.2,
+`hermes mcp list` and `hermes mcp test` inspect only native `mcp_servers`
+entries; they do not list portable plugin servers. The adapter uses the
+existing per-user settings-file flow; it does not ask for or store UniFi
+credentials. If you change a bundle pin or plugin version, regenerate and
+check the adapters with:
 
 ```sh
 python3 scripts/generate_hermes_adapters.py
